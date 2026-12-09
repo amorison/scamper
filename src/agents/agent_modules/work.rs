@@ -64,8 +64,6 @@ pub struct Work {
     pub job_tasks: Vec<(IdTask, HourInWeek)>,
     /// Potential working hours per week
     pub working_hours: u32,
-    /// Sum of actual working hours.
-    pub available_working_hours: u32,
     /// Lifetime work.
     pub working_periods: f64,
     pub work_experience: f64,
@@ -103,7 +101,6 @@ impl Default for Work {
             financial_wealth: 0.0,
             job_tasks: Vec::with_capacity(40),
             working_hours: 0,
-            available_working_hours: 0,
             working_periods: 0.0,
             work_experience: 0.0,
             pension: Weekly::zero(),

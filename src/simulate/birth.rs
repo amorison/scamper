@@ -147,7 +147,6 @@ fn effects_of_maternity(woman_id: Id, model: &mut Model) {
     // leave ends.
     woman.work.working_hours = 0;
     woman.work.income = Weekly::zero();
-    woman.work.available_working_hours = 0;
 
     // TODO: not necessarily true in many cases
     if woman.dependency.provider.is_none()

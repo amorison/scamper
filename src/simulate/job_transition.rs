@@ -25,11 +25,6 @@ pub fn job_pre_calc(model: &mut Model, order: &PopIterOrder, pars: &ModelPars) {
     let shares = calc_age_class_shares(model, order);
     let unemployment_rate = model.unemployment_series.rate(model.date);
     model.job_cache.urates = compute_ur_by_class_age(unemployment_rate, shares, pars);
-
-    for p_id in order.ids() {
-        let person = model.pop.alive_mut(p_id);
-        person.work.available_working_hours = person.task.todo_tally.work;
-    }
 }
 
 fn calc_fire_probability(person: &Person, model: &Model, pars: &ModelPars) -> f64 {
@@ -55,12 +50,11 @@ pub fn employed_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
         change_status(p_id, WorkStatus::Unemployed, model);
     } else {
         let person = model.pop.alive_mut(p_id);
+        let worked_hours = person.task.todo_tally.work as f64;
         if person.work.working_hours > 0 {
-            person.work.working_periods +=
-                person.work.available_working_hours as f64 / person.work.working_hours as f64;
+            person.work.working_periods += worked_hours / person.work.working_hours as f64;
         }
-        person.work.work_experience +=
-            person.work.available_working_hours as f64 / pars.work.weekly_hours[0] as f64;
+        person.work.work_experience += worked_hours / pars.work.weekly_hours[0] as f64;
         person.work.wage = compute_wage(person, &mut model.rng, pars)
     }
 }
