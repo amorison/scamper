@@ -17,6 +17,7 @@ use crate::{
         data::AgePyramid,
         person::{Id, Person, build::PersonAwaitingHouse},
     },
+    per_time::Weekly,
     population::PopIterOrder,
     simulate::social::start_working_age,
     utilities::{Age, int_map_with_cap},
@@ -220,7 +221,10 @@ pub fn init_work<R: Rng>(person: &mut Person, pars: &ModelPars, rng: &mut R) {
         return;
     }
     if age >= pars.work.age_retirement {
-        person.work.status = WorkStatus::Retired;
+        person.work.status = WorkStatus::Retired {
+            // FIXME: hardcoded value
+            pension: Weekly::new(400.0),
+        };
         return;
     }
 

@@ -25,7 +25,8 @@ fn start_retirement(p_id: Id, model: &mut Model, pars: &ModelPars) {
 
     let dk_dist = Normal::new(0.0, pars.work.wage_var).unwrap();
     let dk = dk_dist.sample(&mut model.rng);
-    person.work.pension = person.work.last_income * share_working_time * dk.exp();
+    let pension = person.work.last_income * share_working_time * dk.exp();
+    change_status(p_id, WorkStatus::Retired { pension }, model);
 }
 
 pub fn process_change_1yr_social(p_id: Id, model: &mut Model, pars: &ModelPars) {
@@ -38,7 +39,6 @@ pub fn process_change_1yr_social(p_id: Id, model: &mut Model, pars: &ModelPars) 
         change_status(p_id, WorkStatus::Student, model);
     } else if age == pars.work.age_retirement {
         start_retirement(p_id, model, pars);
-        change_status(p_id, WorkStatus::Retired, model);
     }
 }
 

@@ -16,7 +16,9 @@ pub enum WorkStatus {
     Student,
     /// Agent is employed at fixed hours.
     FixedShiftEmployed,
-    Retired,
+    Retired {
+        pension: Weekly,
+    },
     Unemployed,
 }
 
@@ -27,7 +29,7 @@ impl WorkStatus {
             WorkStatus::Teenager => false,
             WorkStatus::Student => false,
             WorkStatus::FixedShiftEmployed => true,
-            WorkStatus::Retired => false,
+            WorkStatus::Retired { .. } => false,
             WorkStatus::Unemployed => false,
         }
     }
@@ -39,7 +41,7 @@ impl WorkStatus {
             WorkStatus::Teenager => 10,
             WorkStatus::Student => 24,
             WorkStatus::FixedShiftEmployed => 32,
-            WorkStatus::Retired => 60,
+            WorkStatus::Retired { .. } => 60,
             WorkStatus::Unemployed => 48,
         }
     }
@@ -66,7 +68,6 @@ pub struct Work {
     /// Lifetime work.
     pub working_periods: f64,
     pub work_experience: f64,
-    pub pension: Weekly,
     pub month_hired: Date,
 }
 
@@ -101,7 +102,6 @@ impl Default for Work {
             working_hours: 0,
             working_periods: 0.0,
             work_experience: 0.0,
-            pension: Weekly::zero(),
             month_hired: Date::new(0),
         }
     }

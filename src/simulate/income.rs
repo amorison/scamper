@@ -26,8 +26,8 @@ fn update_person_income(person: &mut Person, pars: &ModelPars) {
                 person.work.last_income = base_income;
             }
         }
-        WorkStatus::Retired => {
-            person.work.income = person.work.pension;
+        WorkStatus::Retired { pension } => {
+            person.work.income = pension;
         }
         WorkStatus::Unemployed => person.work.income = Weekly::zero(),
     }
