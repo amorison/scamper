@@ -10,7 +10,6 @@ use crate::{
     utilities::{Date, HourInWeek},
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkStatus {
     Child,
     Teenager,
