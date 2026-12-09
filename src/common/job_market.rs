@@ -153,7 +153,6 @@ pub fn recreate_job_tasks(p_id: Id, model: &mut Model, pars: &ModelPars) {
 pub fn assign_job(p_id: Id, pars: &ModelPars, model: &mut Model) {
     change_status(p_id, WorkStatus::FixedShiftEmployed, model);
     let person = model.pop.alive_mut(p_id);
-    person.work.unemployment_months = 0;
     person.work.month_hired = model.date;
     person.work.wage = compute_wage(person, &mut model.rng, pars);
 

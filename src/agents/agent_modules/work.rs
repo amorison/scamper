@@ -68,7 +68,6 @@ pub struct Work {
     pub working_periods: f64,
     pub work_experience: f64,
     pub pension: Weekly,
-    pub unemployment_months: u32,
     pub month_hired: Date,
 }
 
@@ -104,7 +103,6 @@ impl Default for Work {
             working_periods: 0.0,
             work_experience: 0.0,
             pension: Weekly::zero(),
-            unemployment_months: 0,
             month_hired: Date::new(0),
         }
     }
