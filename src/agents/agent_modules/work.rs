@@ -14,9 +14,9 @@ pub enum WorkStatus {
     Child,
     Teenager,
     Student,
-    /// Agent is employed at fixed hours.
     Employed {
         tasks: Vec<(IdTask, HourInWeek)>,
+        hired: Date,
     },
     Retired {
         pension: Weekly,
@@ -69,7 +69,6 @@ pub struct Work {
     /// Lifetime work.
     pub working_periods: f64,
     pub work_experience: f64,
-    pub month_hired: Date,
 }
 
 impl Work {
@@ -107,13 +106,12 @@ impl Default for Work {
             working_hours: 0,
             working_periods: 0.0,
             work_experience: 0.0,
-            month_hired: Date::new(0),
         }
     }
 }
 
 pub fn rm_job_tasks(person: &mut Person, task_pool: &mut IntMap<IdTask, Task>) {
-    if let WorkStatus::Employed { tasks } = &mut person.work.status {
+    if let WorkStatus::Employed { tasks, .. } = &mut person.work.status {
         for (t_id, _) in tasks.drain(..) {
             let task = task_pool.remove(&t_id).unwrap();
             person.task.unschedule_task_if_present(&task);
@@ -123,7 +121,6 @@ pub fn rm_job_tasks(person: &mut Person, task_pool: &mut IntMap<IdTask, Task>) {
 
 pub fn lose_job(p_id: Id, model: &mut Model) {
     let person = model.pop.alive_mut(p_id);
-    person.work.month_hired = Date::new(0);
     person.work.income = Weekly::zero();
     person.work.working_hours = 0;
     rm_job_tasks(person, &mut model.tasks);

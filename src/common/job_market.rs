@@ -124,7 +124,7 @@ fn create_job_tasks<R: Rng>(
     pars: &ModelPars,
 ) {
     let p_id = person.id();
-    if let WorkStatus::Employed { tasks } = &mut person.work.status {
+    if let WorkStatus::Employed { tasks, .. } = &mut person.work.status {
         let shift = shift_pool.sample(rng);
         person.work.working_hours = pars.work.weekly_hours[person.care.need_level as usize];
         let job_schedule = weekly_schedule(&shift, person.work.working_hours, rng);
@@ -158,12 +158,12 @@ pub fn assign_job(p_id: Id, pars: &ModelPars, model: &mut Model) {
         p_id,
         WorkStatus::Employed {
             tasks: Vec::with_capacity(40),
+            hired: model.date,
         },
         model,
     );
 
     let person = model.pop.alive_mut(p_id);
-    person.work.month_hired = model.date;
     assign_wage(person, &mut model.rng, pars);
     create_job_tasks(
         person,

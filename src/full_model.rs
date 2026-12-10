@@ -241,7 +241,7 @@ pub fn step_model(model: &mut Model, order: &mut PopIterOrder, pars: &ModelPars)
     // Accept work tasks by default, which might then be replaced by care tasks.
     for p_id in order.ids() {
         let person = model.pop.alive_mut(p_id);
-        if let WorkStatus::Employed { tasks } = &person.work.status {
+        if let WorkStatus::Employed { tasks, .. } = &person.work.status {
             for &(t_id, time) in tasks {
                 if person.how_busy_at(time) <= 0.0 {
                     let task = model.tasks.get(&t_id).unwrap();
