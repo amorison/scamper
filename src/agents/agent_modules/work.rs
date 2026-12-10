@@ -83,6 +83,11 @@ impl Work {
     pub fn is_unemployed(&self) -> bool {
         matches!(self.status, WorkStatus::Unemployed)
     }
+
+    /// Wage earned through employment, zero for people who do not work.
+    pub fn wage(&self) -> Hourly {
+        self.wage
+    }
 }
 
 impl Default for Work {

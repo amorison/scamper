@@ -247,7 +247,7 @@ pub fn init_work<R: Rng>(person: &mut Person, pars: &ModelPars, rng: &mut R) {
     let icare = person.care.index();
     person.work.income = person
         .work
-        .wage
+        .wage()
         .for_weekly_hours(pars.work.weekly_hours[icare]);
 }
 
