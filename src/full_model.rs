@@ -148,7 +148,7 @@ pub fn create_model(pars: &ModelPars) -> (Model, PopIterOrder) {
     assign_couples_to_houses(population, &mut model);
 
     model.pop.for_each(&order, |person| {
-        init_work(person, pars, &mut model.rng);
+        init_work(person, model.date, pars, &mut model.rng);
     });
 
     init_jobs(&mut model, &order, pars);

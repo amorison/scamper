@@ -20,7 +20,7 @@ use crate::{
     per_time::Weekly,
     population::PopIterOrder,
     simulate::social::start_working_age,
-    utilities::{Age, int_map_with_cap},
+    utilities::{Age, Date, int_map_with_cap},
 };
 
 fn rand_age<R: Rng>(pyramid: &AgePyramid, gender: Gender, rng: &mut R) -> Age {
@@ -209,7 +209,7 @@ pub fn create_pyramid_population<R: Rng>(
         .collect()
 }
 
-pub fn init_work<R: Rng>(person: &mut Person, pars: &ModelPars, rng: &mut R) {
+pub fn init_work<R: Rng>(person: &mut Person, date: Date, pars: &ModelPars, rng: &mut R) {
     let age = person.basic.age;
 
     if age < pars.work.age_teenagers {
@@ -235,9 +235,11 @@ pub fn init_work<R: Rng>(person: &mut Person, pars: &ModelPars, rng: &mut R) {
         return;
     }
 
+    let working_time = age - working_age;
     person.work.status = WorkStatus::FixedShiftEmployed;
+    person.work.month_hired = date - working_time;
 
-    let working_time = 12.0 * (age.years_f64() - working_age.years_f64());
+    let working_time = working_time.months() as f64;
     person.work.work_experience = working_time;
     person.work.working_periods = working_time;
 
@@ -311,10 +313,6 @@ pub fn init_jobs(model: &mut Model, order: &PopIterOrder, pars: &ModelPars) {
 
     hired_agents.into_iter().for_each(|p_id| {
         assign_job(p_id, pars, model);
-        let person = model.pop.alive_mut(p_id);
-        let working_age = start_working_age(person, pars);
-        let work_duration = person.basic.age - working_age;
-        person.work.month_hired = model.date - work_duration;
     });
 
     init_wealth(model, pars);
