@@ -68,17 +68,17 @@ pub fn assign_wealth_by_inc_percentile_hh(model: &mut Model, pars: &ModelPars) {
     }
 }
 
-/// Calculate current wage dependent on initial and final wage and work experience.
-pub fn compute_wage<R: Rng>(person: &Person, rng: &mut R, pars: &ModelPars) -> Hourly {
+/// Update wage dependent on initial and final wage and work experience.
+pub fn assign_wage<R: Rng>(person: &mut Person, rng: &mut R, pars: &ModelPars) {
     let fw = person.work.final_wage;
     let iw = person.work.initial_wage;
     let r = person.class.rank_idx();
 
     let exponent = -pars.work.income_growth_rate[r] * person.work.work_experience;
-    let wage = fw * (iw / fw).powf(exponent.exp());
+    let new_wage = fw * (iw / fw).powf(exponent.exp());
 
     let dk_distr = Normal::new(0.0, pars.work.wage_var).unwrap();
     let dk = rng.sample(dk_distr);
 
-    wage * dk.exp()
+    person.work.wage = new_wage * dk.exp();
 }

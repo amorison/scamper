@@ -4,7 +4,7 @@ use crate::{
     ModelPars, N_AGE_BANDS, N_CLASSES,
     agents::agent_modules::work::{WorkStatus, lose_job},
     common::{
-        income::compute_wage,
+        income::assign_wage,
         job_market::{assign_job, calc_age_class_shares, compute_ur_by_class_age},
         social::change_status,
     },
@@ -55,7 +55,7 @@ pub fn employed_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
             person.work.working_periods += worked_hours / person.work.working_hours as f64;
         }
         person.work.work_experience += worked_hours / pars.work.weekly_hours[0] as f64;
-        person.work.wage = compute_wage(person, &mut model.rng, pars)
+        assign_wage(person, &mut model.rng, pars);
     }
 }
 

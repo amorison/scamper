@@ -8,7 +8,7 @@ use crate::{
         basic_info::Gender, class::Class, kinship::Partnership, work::WorkStatus,
     },
     common::{
-        income::{assign_wealth_by_inc_percentile_hh, compute_wage, set_wage_progression},
+        income::{assign_wage, assign_wealth_by_inc_percentile_hh, set_wage_progression},
         job_market::assign_job,
         tasks_care::{init_care_tasks, social_care_demand_per_day},
     },
@@ -244,8 +244,8 @@ pub fn init_work<R: Rng>(person: &mut Person, date: Date, pars: &ModelPars, rng:
     person.work.working_periods = working_time;
 
     set_wage_progression(person, rng, pars);
+    assign_wage(person, rng, pars);
 
-    person.work.wage = compute_wage(person, rng, pars);
     let icare = person.care.index();
     person.work.income = person
         .work

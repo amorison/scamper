@@ -9,7 +9,7 @@ use crate::{
         shifts::{Shift, ShiftPool},
         tasks::{IdTask, Task},
     },
-    common::{income::compute_wage, social::change_status},
+    common::{income::assign_wage, social::change_status},
     full_model::{
         Model,
         person::{Id, Person},
@@ -154,8 +154,8 @@ pub fn assign_job(p_id: Id, pars: &ModelPars, model: &mut Model) {
     change_status(p_id, WorkStatus::FixedShiftEmployed, model);
     let person = model.pop.alive_mut(p_id);
     person.work.month_hired = model.date;
-    person.work.wage = compute_wage(person, &mut model.rng, pars);
 
+    assign_wage(person, &mut model.rng, pars);
     create_job_tasks(
         person,
         &mut model.shift_pool,
