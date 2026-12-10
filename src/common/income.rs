@@ -3,6 +3,7 @@ use rand_distr::{LogNormal, Normal};
 
 use crate::{
     ModelPars,
+    agents::agent_modules::work::WorkStatus,
     full_model::{Model, person::Person},
     per_time::Hourly,
     population::PopIterOrder,
@@ -70,15 +71,17 @@ pub fn assign_wealth_by_inc_percentile_hh(model: &mut Model, pars: &ModelPars) {
 
 /// Update wage dependent on initial and final wage and work experience.
 pub fn assign_wage<R: Rng>(person: &mut Person, rng: &mut R, pars: &ModelPars) {
-    let fw = person.work.final_wage;
-    let iw = person.work.initial_wage;
-    let r = person.class.rank_idx();
+    if let WorkStatus::Employed { wage, .. } = &mut person.work.status {
+        let fw = person.work.final_wage;
+        let iw = person.work.initial_wage;
+        let r = person.class.rank_idx();
 
-    let exponent = -pars.work.income_growth_rate[r] * person.work.work_experience;
-    let new_wage = fw * (iw / fw).powf(exponent.exp());
+        let exponent = -pars.work.income_growth_rate[r] * person.work.work_experience;
+        let new_wage = fw * (iw / fw).powf(exponent.exp());
 
-    let dk_distr = Normal::new(0.0, pars.work.wage_var).unwrap();
-    let dk = rng.sample(dk_distr);
+        let dk_distr = Normal::new(0.0, pars.work.wage_var).unwrap();
+        let dk = rng.sample(dk_distr);
 
-    person.work.wage = new_wage * dk.exp();
+        *wage = new_wage * dk.exp();
+    }
 }

@@ -17,7 +17,7 @@ use crate::{
         data::AgePyramid,
         person::{Id, Person, build::PersonAwaitingHouse},
     },
-    per_time::Weekly,
+    per_time::{Hourly, Weekly},
     population::PopIterOrder,
     simulate::social::start_working_age,
     utilities::{Age, Date, int_map_with_cap},
@@ -237,6 +237,7 @@ pub fn init_work<R: Rng>(person: &mut Person, date: Date, pars: &ModelPars, rng:
 
     let working_time = age - working_age;
     person.work.status = WorkStatus::Employed {
+        wage: Hourly::zero(),
         tasks: Vec::with_capacity(40),
         hired: date - working_time,
     };

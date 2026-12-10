@@ -11,18 +11,12 @@ fn update_person_income(person: &mut Person, pars: &ModelPars) {
         WorkStatus::Child | WorkStatus::Teenager | WorkStatus::Student => {
             person.work.income = Weekly::zero()
         }
-        WorkStatus::Employed { .. } => {
-            let base_income = person
-                .work
-                .wage
-                .for_weekly_hours(pars.work.weekly_hours[person.care.index()]);
+        WorkStatus::Employed { wage, .. } => {
+            let base_income = wage.for_weekly_hours(pars.work.weekly_hours[person.care.index()]);
             if person.maternity.is_in_maternity() {
                 person.work.income = person.maternity.adjust_income(base_income, pars);
             } else {
-                person.work.income = person
-                    .work
-                    .wage
-                    .for_weekly_hours(person.task.todo_tally.work);
+                person.work.income = wage.for_weekly_hours(person.task.todo_tally.work);
                 person.work.last_income = base_income;
             }
         }

@@ -15,6 +15,7 @@ pub enum WorkStatus {
     Teenager,
     Student,
     Employed {
+        wage: Hourly,
         tasks: Vec<(IdTask, HourInWeek)>,
         hired: Date,
     },
@@ -54,8 +55,6 @@ pub struct Work {
     pub status: WorkStatus,
     pub initial_wage: Hourly,
     pub final_wage: Hourly,
-    /// Hourly income for current job.
-    pub wage: Hourly,
     /// Income dependent on wage/work schedule.
     pub income: Weekly,
     pub cumulative_income: f64,
@@ -86,7 +85,11 @@ impl Work {
 
     /// Wage earned through employment, zero for people who do not work.
     pub fn wage(&self) -> Hourly {
-        self.wage
+        if let WorkStatus::Employed { wage, .. } = &self.status {
+            *wage
+        } else {
+            Hourly::zero()
+        }
     }
 }
 
@@ -96,7 +99,6 @@ impl Default for Work {
             status: WorkStatus::Child,
             initial_wage: Hourly::zero(),
             final_wage: Hourly::zero(),
-            wage: Hourly::zero(),
             income: Weekly::zero(),
             cumulative_income: 0.0,
             disposable_income: Weekly::zero(),

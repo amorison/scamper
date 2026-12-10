@@ -14,6 +14,7 @@ use crate::{
         Model,
         person::{Id, Person},
     },
+    per_time::Hourly,
     population::PopIterOrder,
     utilities::{HourInWeek, calc_rate_bias},
 };
@@ -157,6 +158,7 @@ pub fn assign_job(p_id: Id, pars: &ModelPars, model: &mut Model) {
     change_status(
         p_id,
         WorkStatus::Employed {
+            wage: Hourly::zero(),
             tasks: Vec::with_capacity(40),
             hired: model.date,
         },
