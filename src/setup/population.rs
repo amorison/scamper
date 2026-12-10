@@ -236,7 +236,9 @@ pub fn init_work<R: Rng>(person: &mut Person, date: Date, pars: &ModelPars, rng:
     }
 
     let working_time = age - working_age;
-    person.work.status = WorkStatus::FixedShiftEmployed;
+    person.work.status = WorkStatus::Employed {
+        tasks: Vec::with_capacity(40),
+    };
     person.work.month_hired = date - working_time;
 
     let working_time = working_time.months() as f64;

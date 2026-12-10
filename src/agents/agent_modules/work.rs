@@ -15,7 +15,9 @@ pub enum WorkStatus {
     Teenager,
     Student,
     /// Agent is employed at fixed hours.
-    FixedShiftEmployed,
+    Employed {
+        tasks: Vec<(IdTask, HourInWeek)>,
+    },
     Retired {
         pension: Weekly,
     },
@@ -28,7 +30,7 @@ impl WorkStatus {
             WorkStatus::Child => false,
             WorkStatus::Teenager => false,
             WorkStatus::Student => false,
-            WorkStatus::FixedShiftEmployed => true,
+            WorkStatus::Employed { .. } => true,
             WorkStatus::Retired { .. } => false,
             WorkStatus::Unemployed => false,
         }
@@ -40,7 +42,7 @@ impl WorkStatus {
             WorkStatus::Child => 0,
             WorkStatus::Teenager => 10,
             WorkStatus::Student => 24,
-            WorkStatus::FixedShiftEmployed => 32,
+            WorkStatus::Employed { .. } => 32,
             WorkStatus::Retired { .. } => 60,
             WorkStatus::Unemployed => 48,
         }
@@ -62,7 +64,6 @@ pub struct Work {
     pub last_income: Weekly,
     pub wealth: f64,
     pub financial_wealth: f64,
-    pub job_tasks: Vec<(IdTask, HourInWeek)>,
     /// Potential working hours per week
     pub working_hours: u32,
     /// Lifetime work.
@@ -103,7 +104,6 @@ impl Default for Work {
             last_income: Weekly::zero(),
             wealth: 0.0,
             financial_wealth: 0.0,
-            job_tasks: Vec::with_capacity(40),
             working_hours: 0,
             working_periods: 0.0,
             work_experience: 0.0,
@@ -113,9 +113,11 @@ impl Default for Work {
 }
 
 pub fn rm_job_tasks(person: &mut Person, task_pool: &mut IntMap<IdTask, Task>) {
-    for (t_id, _) in person.work.job_tasks.drain(..) {
-        let task = task_pool.remove(&t_id).unwrap();
-        person.task.unschedule_task_if_present(&task);
+    if let WorkStatus::Employed { tasks } = &mut person.work.status {
+        for (t_id, _) in tasks.drain(..) {
+            let task = task_pool.remove(&t_id).unwrap();
+            person.task.unschedule_task_if_present(&task);
+        }
     }
 }
 

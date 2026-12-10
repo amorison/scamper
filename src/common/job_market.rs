@@ -123,17 +123,20 @@ fn create_job_tasks<R: Rng>(
     rng: &mut R,
     pars: &ModelPars,
 ) {
-    let shift = shift_pool.sample(rng);
-    person.work.working_hours = pars.work.weekly_hours[person.care.need_level as usize];
-    let job_schedule = weekly_schedule(&shift, person.work.working_hours, rng);
+    let p_id = person.id();
+    if let WorkStatus::Employed { tasks } = &mut person.work.status {
+        let shift = shift_pool.sample(rng);
+        person.work.working_hours = pars.work.weekly_hours[person.care.need_level as usize];
+        let job_schedule = weekly_schedule(&shift, person.work.working_hours, rng);
 
-    for time in HourInWeek::all_hours() {
-        let (day, hour) = time.day_hour();
-        if job_schedule[day.index()][hour.index()] {
-            let task = Task::work(person.id(), time);
-            let t_id = task.id();
-            task_pool.insert(t_id, task);
-            person.work.job_tasks.push((t_id, time));
+        for time in HourInWeek::all_hours() {
+            let (day, hour) = time.day_hour();
+            if job_schedule[day.index()][hour.index()] {
+                let task = Task::work(p_id, time);
+                let t_id = task.id();
+                task_pool.insert(t_id, task);
+                tasks.push((t_id, time));
+            }
         }
     }
 }
@@ -151,10 +154,16 @@ pub fn recreate_job_tasks(p_id: Id, model: &mut Model, pars: &ModelPars) {
 }
 
 pub fn assign_job(p_id: Id, pars: &ModelPars, model: &mut Model) {
-    change_status(p_id, WorkStatus::FixedShiftEmployed, model);
+    change_status(
+        p_id,
+        WorkStatus::Employed {
+            tasks: Vec::with_capacity(40),
+        },
+        model,
+    );
+
     let person = model.pop.alive_mut(p_id);
     person.work.month_hired = model.date;
-
     assign_wage(person, &mut model.rng, pars);
     create_job_tasks(
         person,

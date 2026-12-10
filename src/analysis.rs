@@ -132,7 +132,7 @@ impl PopulationStats {
                 WorkStatus::Child => stats.n_child += 1,
                 WorkStatus::Teenager => stats.n_teen += 1,
                 WorkStatus::Student => stats.n_student += 1,
-                WorkStatus::FixedShiftEmployed => stats.n_working += 1,
+                WorkStatus::Employed { .. } => stats.n_working += 1,
                 WorkStatus::Retired { .. } => stats.n_retired += 1,
                 WorkStatus::Unemployed => stats.n_unemployed += 1,
             }
