@@ -19,19 +19,19 @@ use crate::{
     utilities::{HourInWeek, calc_rate_bias},
 };
 
-pub fn can_work(person: &Person) -> bool {
+fn can_work(person: &Person) -> bool {
     person.care.need_level < 4 && !person.maternity.is_in_maternity()
 }
 
-pub fn is_working(person: &Person) -> bool {
+fn is_working(person: &Person) -> bool {
     person.work.is_worker() && can_work(person)
 }
 
-pub fn is_unemployed(person: &Person) -> bool {
+fn is_unemployed(person: &Person) -> bool {
     matches!(person.work.status, WorkStatus::Unemployed) && can_work(person)
 }
 
-pub fn is_active(person: &Person) -> bool {
+fn is_active(person: &Person) -> bool {
     is_working(person) || is_unemployed(person)
 }
 
