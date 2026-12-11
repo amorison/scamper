@@ -3,10 +3,14 @@ use rand_distr::{Distribution, Geometric};
 use crate::{
     ModelPars, N_CARE_LEVELS, N_CLASSES,
     agents::{
-        agent_modules::{basic_info::Gender, tasks::empty_todo},
+        agent_modules::{
+            basic_info::Gender,
+            tasks::empty_todo,
+            work::{WorkStatus, lose_job},
+        },
         tasks::TaskKind,
     },
-    common::job_market::recreate_job_tasks,
+    common::{job_market::recreate_job_tasks, social::change_status},
     full_model::{Model, person::Id},
     simulate::tasks_care::care_need_changed,
     utilities::{calc_rate_bias, try_rand_yearly2monthly},
@@ -57,10 +61,14 @@ pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
 
     let distr = Geometric::new(transition_rate).unwrap();
     let care_need = person.care.need_level + 1 + distr.sample(&mut model.rng) as u32;
-    let care_need = care_need.min(need_level_max);
-    person.care.need_level = care_need;
+    person.care.need_level = care_need.min(need_level_max);
+    let become_inactive = person.care.need_level >= 4 && person.work.is_active();
 
     care_need_changed(p_id, model, pars);
     empty_todo(p_id, model);
+    if become_inactive {
+        lose_job(p_id, model);
+        change_status(p_id, WorkStatus::Inactive, model);
+    }
     recreate_job_tasks(p_id, model, pars);
 }

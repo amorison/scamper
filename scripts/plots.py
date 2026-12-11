@@ -28,6 +28,7 @@ STATS = [
     "n_student",
     "n_retired",
     "n_unemployed",
+    "n_inactive",
 ]
 N_LARGE_STATS = 2
 

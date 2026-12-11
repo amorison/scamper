@@ -14,15 +14,19 @@ pub enum WorkStatus {
     Child,
     Teenager,
     Student,
+    /// Active and employed.
     Employed {
         wage: Hourly,
         tasks: Vec<(IdTask, HourInWeek)>,
         hired: Date,
     },
+    /// Active without a job.
+    Unemployed,
+    /// Inactive, i.e. not looking for a job.
+    Inactive,
     Retired {
         pension: Weekly,
     },
-    Unemployed,
 }
 
 impl WorkStatus {
@@ -32,8 +36,9 @@ impl WorkStatus {
             WorkStatus::Teenager => false,
             WorkStatus::Student => false,
             WorkStatus::Employed { .. } => true,
-            WorkStatus::Retired { .. } => false,
             WorkStatus::Unemployed => false,
+            WorkStatus::Inactive => false,
+            WorkStatus::Retired { .. } => false,
         }
     }
 
@@ -44,8 +49,9 @@ impl WorkStatus {
             WorkStatus::Teenager => 10,
             WorkStatus::Student => 24,
             WorkStatus::Employed { .. } => 32,
-            WorkStatus::Retired { .. } => 60,
             WorkStatus::Unemployed => 48,
+            WorkStatus::Inactive => 60,
+            WorkStatus::Retired { .. } => 60,
         }
     }
 }
@@ -81,6 +87,13 @@ impl Work {
 
     pub fn is_unemployed(&self) -> bool {
         matches!(self.status, WorkStatus::Unemployed)
+    }
+
+    pub fn is_active(&self) -> bool {
+        matches!(
+            self.status,
+            WorkStatus::Employed { .. } | WorkStatus::Unemployed
+        )
     }
 
     /// Wage earned through employment, zero for people who do not work.

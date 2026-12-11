@@ -20,7 +20,7 @@ use crate::{
 };
 
 fn can_work(person: &Person) -> bool {
-    person.care.need_level < 4 && !person.maternity.is_in_maternity()
+    !person.maternity.is_in_maternity()
 }
 
 /// Build a person's weekly schedule based on their shift and working hours.
@@ -62,7 +62,7 @@ pub fn calc_age_class_shares(model: &Model, order: &PopIterOrder) -> Shares {
     for person in model
         .pop
         .alives(order)
-        .filter(|&p| can_work(p) && (p.work.is_worker() || p.work.is_unemployed()))
+        .filter(|&p| can_work(p) && p.work.is_active())
     {
         let r = person.class.rank_idx();
         let a = person.basic.age.band();
