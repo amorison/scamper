@@ -23,18 +23,6 @@ fn can_work(person: &Person) -> bool {
     person.care.need_level < 4 && !person.maternity.is_in_maternity()
 }
 
-fn is_working(person: &Person) -> bool {
-    person.work.is_worker() && can_work(person)
-}
-
-fn is_unemployed(person: &Person) -> bool {
-    matches!(person.work.status, WorkStatus::Unemployed) && can_work(person)
-}
-
-fn is_active(person: &Person) -> bool {
-    is_working(person) || is_unemployed(person)
-}
-
 /// Build a person's weekly schedule based on their shift and working hours.
 fn weekly_schedule<R: Rng>(shift: &Shift, weekly_hours: u32, rng: &mut R) -> [[bool; 24]; 7] {
     // TODO: are shifts always 5 days?
@@ -71,7 +59,11 @@ pub fn calc_age_class_shares(model: &Model, order: &PopIterOrder) -> Shares {
     let mut class = [0.0; N_CLASSES];
     let mut age_band = [[0.0; N_AGE_BANDS]; N_CLASSES];
 
-    for person in model.pop.alives(order).filter(|p| is_active(p)) {
+    for person in model
+        .pop
+        .alives(order)
+        .filter(|&p| can_work(p) && (p.work.is_worker() || p.work.is_unemployed()))
+    {
         let r = person.class.rank_idx();
         let a = person.basic.age.band();
         class[r] += 1.0;
