@@ -24,7 +24,11 @@ pub fn social_care_pre_calc(model: &mut Model, pars: &ModelPars) {
 
 /// Adjust social care need.
 pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
+    let need_level_max = N_CARE_LEVELS as u32 - 1;
     let person = model.pop.alive_mut(p_id);
+    if person.care.need_level == need_level_max {
+        return;
+    }
     let unmet_care = person.task.open_tasks.ntasks(TaskKind::SocialCare);
     person.care.register_unmet_need(unmet_care as f64, pars);
     let scaling = match person.basic.gender {
@@ -53,7 +57,8 @@ pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
 
     let distr = Geometric::new(transition_rate).unwrap();
     let care_need = person.care.need_level + 1 + distr.sample(&mut model.rng) as u32;
-    person.care.need_level = care_need.min((N_CARE_LEVELS - 1) as u32);
+    let care_need = care_need.min(need_level_max);
+    person.care.need_level = care_need;
 
     care_need_changed(p_id, model, pars);
     empty_todo(p_id, model);
