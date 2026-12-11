@@ -19,10 +19,6 @@ use crate::{
     utilities::{HourInWeek, calc_rate_bias},
 };
 
-fn can_work(person: &Person) -> bool {
-    !person.maternity.is_in_maternity()
-}
-
 /// Build a person's weekly schedule based on their shift and working hours.
 fn weekly_schedule<R: Rng>(shift: &Shift, weekly_hours: u32, rng: &mut R) -> [[bool; 24]; 7] {
     // TODO: are shifts always 5 days?
@@ -59,11 +55,7 @@ pub fn calc_age_class_shares(model: &Model, order: &PopIterOrder) -> Shares {
     let mut class = [0.0; N_CLASSES];
     let mut age_band = [[0.0; N_AGE_BANDS]; N_CLASSES];
 
-    for person in model
-        .pop
-        .alives(order)
-        .filter(|&p| can_work(p) && p.work.is_active())
-    {
+    for person in model.pop.alives(order).filter(|&p| p.work.on_job_market()) {
         let r = person.class.rank_idx();
         let a = person.basic.age.band();
         class[r] += 1.0;

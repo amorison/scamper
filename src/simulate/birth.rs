@@ -141,7 +141,8 @@ fn compute_birth_prob(woman: &Person, model: &Model, pars: &ModelPars) -> f64 {
 fn effects_of_maternity(woman_id: Id, model: &mut Model) {
     let woman = model.pop.alive_mut(woman_id);
 
-    woman.maternity.start();
+    // FIXME: drop work tasks here?
+    woman.work.status.start_maternity(model.date);
 
     // FIXME: work tasks need to be suspended while on maternity leave and then accepted again when
     // leave ends.

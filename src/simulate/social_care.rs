@@ -62,7 +62,7 @@ pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
     let distr = Geometric::new(transition_rate).unwrap();
     let care_need = person.care.need_level + 1 + distr.sample(&mut model.rng) as u32;
     person.care.need_level = care_need.min(need_level_max);
-    let become_inactive = person.care.need_level >= 4 && person.work.is_active();
+    let become_inactive = person.care.need_level >= 4 && person.work.status.is_active();
 
     care_need_changed(p_id, model, pars);
     empty_todo(p_id, model);

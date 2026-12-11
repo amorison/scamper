@@ -10,14 +10,10 @@ use crate::{
 
 pub fn weekly_care_supply(person: &Person, pars: &ModelPars) -> u32 {
     if person.care.need_level > 0 {
-        return 0;
+        0
+    } else {
+        person.work.status.care_supply(pars)
     }
-
-    if person.maternity.is_in_maternity() {
-        return pars.task_care.care_supply_maternity;
-    }
-
-    person.work.status.base_care_supply()
 }
 
 pub fn social_care_demand_per_day(person: &Person, pars: &ModelPars) -> u32 {

@@ -4,25 +4,36 @@ use crate::{
     full_model::{Model, person::Person},
     per_time::Weekly,
     population::PopIterOrder,
+    utilities::Date,
 };
 
-fn update_person_income(person: &mut Person, pars: &ModelPars) {
-    match person.work.status {
+fn update_person_income(person: &mut Person, date: Date, pars: &ModelPars) {
+    match &person.work.status {
         WorkStatus::Child | WorkStatus::Teenager | WorkStatus::Student => {
             person.work.income = Weekly::zero()
         }
         WorkStatus::Employed { wage, .. } => {
-            let base_income = wage.for_weekly_hours(pars.work.weekly_hours[person.care.index()]);
-            if person.maternity.is_in_maternity() {
-                person.work.income = person.maternity.adjust_income(base_income, pars);
-            } else {
-                person.work.income = wage.for_weekly_hours(person.task.todo_tally.work);
-                person.work.last_income = base_income;
-            }
+            person.work.income = wage.for_weekly_hours(person.task.todo_tally.work);
+            person.work.last_income =
+                wage.for_weekly_hours(pars.work.weekly_hours[person.care.index()]);
         }
         WorkStatus::Unemployed | WorkStatus::Inactive => person.work.income = Weekly::zero(),
+        WorkStatus::Maternity { since, from_status } => match &**from_status {
+            WorkStatus::Employed { wage, .. } => {
+                let base_income =
+                    wage.for_weekly_hours(pars.work.weekly_hours[person.care.index()]);
+                let maternity_income = pars.work.maternity_leave_income_factor * base_income;
+                person.work.income = match (date - *since).months() {
+                    0..2 => maternity_income,
+                    2..10 => maternity_income.min(pars.work.min_statutory_maternity_pay),
+                    _ => Weekly::zero(),
+                };
+                person.work.last_income = base_income;
+            }
+            _ => person.work.income = Weekly::zero(),
+        },
         WorkStatus::Retired { pension } => {
-            person.work.income = pension;
+            person.work.income = *pension;
         }
     }
 
@@ -34,7 +45,7 @@ pub fn update_income(model: &mut Model, order: &PopIterOrder, pars: &ModelPars) 
     // FIXME: include formal care if necessary?
 
     model.pop.for_each(order, |person| {
-        update_person_income(person, pars);
+        update_person_income(person, model.date, pars);
     });
 
     for house in model.houses.values_mut().filter(|h| h.basic.is_occupied()) {

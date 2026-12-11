@@ -88,7 +88,7 @@ fn disability_benefits(model: &mut Model, order: &PopIterOrder, pars: &ModelPars
 fn is_uc_eligible_adult(person: &Person, pars: &ModelPars) -> bool {
     person.basic.age >= Age::years(18)
         && person.basic.age < pars.work.age_retirement
-        && (person.work.is_worker() || person.work.is_unemployed())
+        && person.work.status.is_active()
 }
 
 fn is_uc_eligible_student(person: &Person, model: &Model, pars: &ModelPars) -> bool {

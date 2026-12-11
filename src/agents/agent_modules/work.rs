@@ -1,6 +1,9 @@
+use std::mem;
+
 use identity_hash::IntMap;
 
 use crate::{
+    ModelPars,
     agents::tasks::{IdTask, Task},
     full_model::{
         Model,
@@ -24,6 +27,11 @@ pub enum WorkStatus {
     Unemployed,
     /// Inactive, i.e. not looking for a job.
     Inactive,
+    /// In maternity leave.
+    Maternity {
+        since: Date,
+        from_status: Box<WorkStatus>,
+    },
     Retired {
         pension: Weekly,
     },
@@ -38,12 +46,26 @@ impl WorkStatus {
             WorkStatus::Employed { .. } => true,
             WorkStatus::Unemployed => false,
             WorkStatus::Inactive => false,
+            WorkStatus::Maternity { from_status, .. } => from_status.is_worker(),
             WorkStatus::Retired { .. } => false,
         }
     }
 
-    /// Base weekly care supply for this status.
-    pub fn base_care_supply(&self) -> u32 {
+    pub fn is_active(&self) -> bool {
+        match self {
+            WorkStatus::Child => false,
+            WorkStatus::Teenager => false,
+            WorkStatus::Student => false,
+            WorkStatus::Employed { .. } => true,
+            WorkStatus::Unemployed => true,
+            WorkStatus::Inactive => false,
+            WorkStatus::Maternity { from_status, .. } => from_status.is_active(),
+            WorkStatus::Retired { .. } => false,
+        }
+    }
+
+    /// Care supply for this status.
+    pub fn care_supply(&self, pars: &ModelPars) -> u32 {
         match self {
             WorkStatus::Child => 0,
             WorkStatus::Teenager => 10,
@@ -51,7 +73,36 @@ impl WorkStatus {
             WorkStatus::Employed { .. } => 32,
             WorkStatus::Unemployed => 48,
             WorkStatus::Inactive => 60,
+            WorkStatus::Maternity { .. } => pars.task_care.care_supply_maternity,
             WorkStatus::Retired { .. } => 60,
+        }
+    }
+
+    pub fn start_maternity(&mut self, date: Date) {
+        let mut old_status = WorkStatus::Child;
+        mem::swap(self, &mut old_status);
+        *self = WorkStatus::Maternity {
+            since: date,
+            from_status: Box::new(old_status),
+        }
+    }
+
+    pub fn step(&mut self, date: Date, pars: &ModelPars) {
+        // FIXME: move age-related status changes here
+        let new_status = match self {
+            WorkStatus::Maternity { since, from_status } => {
+                if date - *since >= pars.work.maternity_leave_duration {
+                    let mut status = WorkStatus::Child;
+                    mem::swap(&mut status, from_status);
+                    Some(status)
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        if let Some(mut new_status) = new_status {
+            mem::swap(self, &mut new_status);
         }
     }
 }
@@ -89,7 +140,9 @@ impl Work {
         matches!(self.status, WorkStatus::Unemployed)
     }
 
-    pub fn is_active(&self) -> bool {
+    /// Agent is susceptible to be hired/fired.
+    pub fn on_job_market(&self) -> bool {
+        // Agents on maternity leave are excluded from the job market.
         matches!(
             self.status,
             WorkStatus::Employed { .. } | WorkStatus::Unemployed

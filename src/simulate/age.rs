@@ -10,8 +10,8 @@ use crate::{
 pub fn age_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
     let person = model.pop.alive_mut(p_id);
 
-    person.maternity.step(pars);
     person.basic.age.add_one_month();
+    person.work.status.step(model.date, pars);
 
     if person.basic.has_birthday() {
         process_change_1yr_deps(p_id, model, pars);

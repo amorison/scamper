@@ -6,6 +6,5 @@ pub mod class;
 pub mod dependencies;
 pub mod income_house;
 pub mod kinship;
-pub mod maternity;
 pub mod tasks;
 pub mod work;
