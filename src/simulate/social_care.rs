@@ -23,7 +23,7 @@ pub fn social_care_pre_calc(model: &mut Model, pars: &ModelPars) {
 }
 
 /// Adjust social care need.
-pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) -> bool {
+pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) {
     let person = model.pop.alive_mut(p_id);
     let unmet_care = person.task.open_tasks.ntasks(TaskKind::SocialCare);
     person.care.register_unmet_need(unmet_care as f64, pars);
@@ -43,7 +43,7 @@ pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) -> 
     base_prob = base_prob.clamp(0.0, 1.0);
 
     if !try_rand_yearly2monthly(base_prob, &mut model.rng) {
-        return false;
+        return;
     }
 
     let transition_rate = (1.0
@@ -58,6 +58,4 @@ pub fn social_care_transition(p_id: Id, model: &mut Model, pars: &ModelPars) -> 
     care_need_changed(p_id, model, pars);
     empty_todo(p_id, model);
     recreate_job_tasks(p_id, model, pars);
-
-    true
 }
